@@ -9,9 +9,8 @@ dependencies = []
 Repository = "https://github.com/yamasoo/ComfyUI-Manga-Screentone"
 
 [tool.comfy]
-PublisherId = ""  # TODO: 填 Comfy Registry 上的發佈者 ID（registry.comfy.org 個人頁 @ 後面那串）
+PublisherId = "yamasoo"
 DisplayName = "Manga Screentone"
-Icon = ""
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

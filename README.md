@@ -1,6 +1,17 @@
 # ComfyUI-Manga-Screentone 漫畫網點
 
-[English](README.en.md)
+繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+
+<p align="center">
+  <img src="docs/images/compare_sweep.webp" width="560" alt="處理前後對照（左：原圖，右：網點）">
+</p>
+<p align="center"><b>範例 <code>recipe_bw_manga_full_regions</code>：左＝原圖、右＝處理後</b><br>
+想自己拖動中間的線比較：<a href="https://yamasoo.github.io/ComfyUI-Manga-Screentone/">互動對照頁</a>（GitHub 的 README 不能執行程式，所以這裡放的是自動來回的動畫）</p>
+
+<table><tr>
+  <td><img src="docs/images/before.jpg" alt="原圖"></td>
+  <td><img src="docs/images/after.png" alt="網點"></td>
+</tr><tr><td align="center">原圖</td><td align="center">處理後（實際像素請點開看）</td></tr></table>
 
 把圖轉成黑白漫畫網點（圓點／排線／交叉排線／Bayer／連續灰階），或壓成限定色碼表。
 可以**分區上網點**：人物和背景用不同的網點、背景再分遠近、人物再分皮膚／頭髮／衣服，每一區可以沿用主設定、自己設定、只留線稿，或整區塗墨（例如黑髮）。

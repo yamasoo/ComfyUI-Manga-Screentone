@@ -1,6 +1,17 @@
 # ComfyUI-Manga-Screentone
 
-[繁體中文](README.md)
+[繁體中文](README.md) | English | [日本語](README.ja.md)
+
+<p align="center">
+  <img src="docs/images/compare_sweep.webp" width="560" alt="Before / after (left: original, right: screentone)">
+</p>
+<p align="center"><b>Example <code>recipe_bw_manga_full_regions</code>: left = original, right = result</b><br>
+Drag the divider yourself on the <a href="https://yamasoo.github.io/ComfyUI-Manga-Screentone/">interactive comparison page</a> (GitHub READMEs can't run scripts, so this is an animation).</p>
+
+<table><tr>
+  <td><img src="docs/images/before.jpg" alt="Original"></td>
+  <td><img src="docs/images/after.png" alt="Screentone"></td>
+</tr><tr><td align="center">Original</td><td align="center">Result (open it to see actual pixels)</td></tr></table>
 
 Turn images into black-and-white manga screentone (dots / hatching / cross-hatching / Bayer / flat gray) or a limited color palette.
 Tones can be applied **per region**: person vs. background, near vs. far background, and skin / hair / clothes inside the person.

@@ -1,0 +1,18 @@
+[project]
+name = "comfyui-manga-screentone"
+description = "Manga screentone / limited palette post-processing with region masks (person, background depth, skin/hair/clothes). Same engine as Manga Studio."
+version = "0.1.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/yamasoo/ComfyUI-Manga-Screentone"
+
+[tool.comfy]
+PublisherId = ""  # TODO: 填 Comfy Registry 上的發佈者 ID（registry.comfy.org 個人頁 @ 後面那串）
+DisplayName = "Manga Screentone"
+Icon = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib -p no:cacheprovider"

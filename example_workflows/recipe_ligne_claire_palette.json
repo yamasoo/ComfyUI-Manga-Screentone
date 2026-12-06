@@ -1,0 +1,346 @@
+{
+  "last_node_id": 5,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        120
+      ],
+      "size": [
+        320,
+        360
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MangaScreentone",
+      "pos": [
+        1060,
+        120
+      ],
+      "size": [
+        360,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "person_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "depth_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "skin_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "hair_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "clothes_mask",
+          "type": "MASK",
+          "link": null
+        },
+        {
+          "name": "person_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": null
+        },
+        {
+          "name": "background_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": null
+        },
+        {
+          "name": "far_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": null
+        },
+        {
+          "name": "skin_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": null
+        },
+        {
+          "name": "hair_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": null
+        },
+        {
+          "name": "clothes_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaScreentone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "palette",
+        "dots",
+        4.5,
+        45.0,
+        0.18,
+        0.86,
+        1.0,
+        0.0,
+        1.0,
+        false,
+        "#141414",
+        "#FFFFFF",
+        "#1C1C1C, #2A6F97, #D64933, #E9B44C, #5E8C61, #D9A077, #C8D5B9, #F7F4EA",
+        0.02,
+        1.0,
+        false,
+        false,
+        0.35,
+        false
+      ],
+      "title": "recipe ligne claire palette"
+    },
+    {
+      "id": 3,
+      "type": "SaveImage",
+      "pos": [
+        1460,
+        120
+      ],
+      "size": [
+        420,
+        460
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "manga_screentone"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        40,
+        540
+      ],
+      "size": [
+        420,
+        520
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "# 範例：歐漫清線派（Ligne Claire）8 色\n彩圖壓成乾淨俐落的 8 色平塗（丁丁歷險記那種歐漫風格）。不需要任何模型。\n\n## 這組設定：限定色碼（mode=palette）\n- 顏色（colors）：#1C1C1C, #2A6F97, #D64933, #E9B44C, #5E8C61, #D9A077, #C8D5B9, #F7F4EA\n- 抖動（dither）0.02、套用強度（blend）1\n- palette 模式只看 colors／dither／blend，網點和分區參數不作用。\n\n## 想調整\n- 換配色：改 colors（逗號分隔的 Hex）。\n- 色塊交界太硬：dither 調到 0.04–0.08；想要更平塗：調到 0–0.02。\n- 想留一點原圖色彩：blend 0.7–0.9。"
+      ],
+      "title": "這組設定怎麼調",
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 5,
+      "type": "Note",
+      "pos": [
+        40,
+        1100
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "# Manga Screentone 漫畫網點\n\n1. 在 Load Image 換成你的圖。\n2. 參數和 Manga Studio「組版後處理」一樣；分區（人物／背景／遠近／皮膚頭髮衣服）在 Manga Screentone 節點打開 regions、use_depth、use_parts，各區的網點用 Manga Region Tone 節點設定。\n3. 模型第一次用時自動下載（auto_download），放在 custom_nodes/ComfyUI-Manga-Screentone/models/：\n   - anime_seg/isnetis.onnx：https://huggingface.co/skytnt/anime-seg/resolve/main/isnetis.onnx（Apache-2.0）\n   - depth_anything_v2_small/model.onnx：https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx（Apache-2.0（只有 Small；Base／Large 是 CC-BY-NC-4.0，不可商用））\n   - anime_face/face_detect_v1.4_s.onnx（選用，皮膚／頭髮／衣服分得更準）：https://huggingface.co/deepghs/anime_face_detection/resolve/main/face_detect_v1.4_s/model.onnx（MIT）\n   ComfyUI 官方的 models/ 沒有這幾類資料夾，所以放在節點資料夾裡；也可以在 extra_model_paths.yaml 用 manga_screentone 指到別處。\n4. 網點大小是像素，請在最終輸出尺寸套用（先縮放、再上網點），不要上完網點再縮放，會產生摩爾紋。\n"
+      ],
+      "title": "說明 / Read me",
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "manga_screentone": {
+      "finish": {
+        "mode": "palette",
+        "preset": "",
+        "tone_style": "dots",
+        "tone_cell": 4.5,
+        "tone_angle": 45.0,
+        "black_cut": 0.18,
+        "white_cut": 0.86,
+        "contrast": 1.0,
+        "sharpen": 0.0,
+        "line_strength": 1.0,
+        "line_crisp": false,
+        "ink_color": "#141414",
+        "paper_color": "#FFFFFF",
+        "colors": [
+          "#1C1C1C",
+          "#2A6F97",
+          "#D64933",
+          "#E9B44C",
+          "#5E8C61",
+          "#D9A077",
+          "#C8D5B9",
+          "#F7F4EA"
+        ],
+        "dither": 0.02,
+        "blend": 1.0,
+        "regions": {
+          "enabled": false,
+          "use_depth": false,
+          "depth_split": 0.35,
+          "use_parts": false,
+          "person": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.0
+          },
+          "background": {
+            "tone": "custom",
+            "tone_style": "dots",
+            "tone_cell": 4.0,
+            "tone_angle": 75.0,
+            "lighten": 0.25
+          },
+          "far": {
+            "tone": "custom",
+            "tone_style": "dots",
+            "tone_cell": 3.5,
+            "tone_angle": 75.0,
+            "lighten": 0.55
+          },
+          "skin": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.5
+          },
+          "hair": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.0
+          },
+          "clothes": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.0
+          }
+        }
+      }
+    }
+  },
+  "version": 0.4
+}

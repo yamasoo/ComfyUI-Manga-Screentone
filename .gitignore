@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# 模型不進 git（第一次用時自動下載）；只留 models/README.md
+models/*
+!models/README.md
+*.part

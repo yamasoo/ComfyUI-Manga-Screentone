@@ -1,0 +1,880 @@
+{
+  "last_node_id": 15,
+  "last_link_id": 18,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        120
+      ],
+      "size": [
+        320,
+        360
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2,
+            4,
+            6
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "MangaScreentone",
+      "pos": [
+        1060,
+        120
+      ],
+      "size": [
+        360,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "person_mask",
+          "type": "MASK",
+          "link": 3
+        },
+        {
+          "name": "depth_mask",
+          "type": "MASK",
+          "link": 5
+        },
+        {
+          "name": "skin_mask",
+          "type": "MASK",
+          "link": 8
+        },
+        {
+          "name": "hair_mask",
+          "type": "MASK",
+          "link": 9
+        },
+        {
+          "name": "clothes_mask",
+          "type": "MASK",
+          "link": 10
+        },
+        {
+          "name": "person_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": 12
+        },
+        {
+          "name": "background_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": 13
+        },
+        {
+          "name": "far_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": 14
+        },
+        {
+          "name": "skin_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": 15
+        },
+        {
+          "name": "hair_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": 16
+        },
+        {
+          "name": "clothes_tone",
+          "type": "MANGA_REGION_TONE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaScreentone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "screentone",
+        "dots",
+        4.5,
+        45.0,
+        0.18,
+        0.86,
+        1.0,
+        0.0,
+        1.0,
+        false,
+        "#141414",
+        "#FFFFFF",
+        "#141414, #555555, #B8B8B8, #FFFFFF",
+        0.05,
+        1.0,
+        true,
+        true,
+        0.35,
+        true
+      ],
+      "title": "manga screentone all regions"
+    },
+    {
+      "id": 3,
+      "type": "MangaPersonMask",
+      "pos": [
+        420,
+        120
+      ],
+      "size": [
+        300,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            3,
+            7
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaPersonMask",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "anime_seg/isnetis.onnx",
+        true
+      ]
+    },
+    {
+      "id": 4,
+      "type": "MangaDepthMask",
+      "pos": [
+        420,
+        250
+      ],
+      "size": [
+        300,
+        82
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaDepthMask",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "depth_anything_v2_small/model.onnx",
+        true
+      ]
+    },
+    {
+      "id": 5,
+      "type": "MangaBodyParts",
+      "pos": [
+        420,
+        380
+      ],
+      "size": [
+        300,
+        130
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "person_mask",
+          "type": "MASK",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "skin_mask",
+          "type": "MASK",
+          "links": [
+            8
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "hair_mask",
+          "type": "MASK",
+          "links": [
+            9
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "clothes_mask",
+          "type": "MASK",
+          "links": [
+            10
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "preview",
+          "type": "IMAGE",
+          "links": [
+            11
+          ],
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaBodyParts",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        true,
+        "anime_face/face_detect_v1.4_s.onnx",
+        true
+      ]
+    },
+    {
+      "id": 6,
+      "type": "PreviewImage",
+      "pos": [
+        420,
+        550
+      ],
+      "size": [
+        300,
+        260
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "皮膚／頭髮／衣服 預覽"
+    },
+    {
+      "id": 7,
+      "type": "MangaRegionTone",
+      "pos": [
+        760,
+        120
+      ],
+      "size": [
+        270,
+        154
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tone",
+          "type": "MANGA_REGION_TONE",
+          "links": [
+            12
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaRegionTone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "same",
+        "dots",
+        4.5,
+        45.0,
+        0.0
+      ],
+      "title": "分區網點：人物（person_tone）"
+    },
+    {
+      "id": 8,
+      "type": "MangaRegionTone",
+      "pos": [
+        760,
+        310
+      ],
+      "size": [
+        270,
+        154
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tone",
+          "type": "MANGA_REGION_TONE",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaRegionTone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "custom",
+        "dots",
+        4.0,
+        75.0,
+        0.25
+      ],
+      "title": "分區網點：背景（近）（background_tone）"
+    },
+    {
+      "id": 9,
+      "type": "MangaRegionTone",
+      "pos": [
+        760,
+        500
+      ],
+      "size": [
+        270,
+        154
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tone",
+          "type": "MANGA_REGION_TONE",
+          "links": [
+            14
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaRegionTone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "lines",
+        "dots",
+        3.5,
+        75.0,
+        0.55
+      ],
+      "title": "分區網點：遠景（far_tone）"
+    },
+    {
+      "id": 10,
+      "type": "MangaRegionTone",
+      "pos": [
+        760,
+        690
+      ],
+      "size": [
+        270,
+        154
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tone",
+          "type": "MANGA_REGION_TONE",
+          "links": [
+            15
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaRegionTone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "same",
+        "dots",
+        4.5,
+        45.0,
+        0.5
+      ],
+      "title": "分區網點：皮膚（skin_tone）"
+    },
+    {
+      "id": 11,
+      "type": "MangaRegionTone",
+      "pos": [
+        760,
+        880
+      ],
+      "size": [
+        270,
+        154
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tone",
+          "type": "MANGA_REGION_TONE",
+          "links": [
+            16
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaRegionTone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "solid",
+        "dots",
+        4.5,
+        45.0,
+        0.0
+      ],
+      "title": "分區網點：頭髮（hair_tone）"
+    },
+    {
+      "id": 12,
+      "type": "MangaRegionTone",
+      "pos": [
+        760,
+        1070
+      ],
+      "size": [
+        270,
+        154
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "tone",
+          "type": "MANGA_REGION_TONE",
+          "links": [
+            17
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MangaRegionTone",
+        "cnr_id": "comfyui-manga-screentone"
+      },
+      "widgets_values": [
+        "same",
+        "dots",
+        4.5,
+        45.0,
+        0.0
+      ],
+      "title": "分區網點：衣服（clothes_tone）"
+    },
+    {
+      "id": 13,
+      "type": "SaveImage",
+      "pos": [
+        1460,
+        120
+      ],
+      "size": [
+        420,
+        460
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 18
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "manga_screentone"
+      ]
+    },
+    {
+      "id": 14,
+      "type": "Note",
+      "pos": [
+        40,
+        540
+      ],
+      "size": [
+        420,
+        520
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "## 這組設定：黑白網點（mode=screentone）\n- 主網點：圓點、4.5 px、45°（tone_style／tone_cell／tone_angle）\n- 比 0.18 暗的塗實黑（black_cut），比 0.86 亮的留白（white_cut）\n- 墨色 #141414、紙色 #FFFFFF\n- 分區（regions=true）：每一區的設定在對應的 Manga Region Tone 節點\n  - 深度低於 0.35 的背景算遠景（depth_split）\n  - 人物：沿用主網點（tone=same）\n  - 背景（近）：自己的網點：圓點、4 px、75°（tone=custom），淡化 0.25\n  - 遠景：不上網點，只留線稿與實黑（tone=lines）\n  - 皮膚：沿用主網點（tone=same），淡化 0.5\n  - 頭髮：整區塗黑，只留高光（tone=solid）\n  - 衣服：沿用主網點（tone=same）\n\n## 想調整\n- 網點太粗／太細：tone_cell（常用 3–5，看最終尺寸）。\n- 整體太黑：black_cut 調低、white_cut 調低（留白變多）；太灰：反過來。\n- 某一區太濃：那一區的 Region Tone 把 lighten 調高（0.2–0.6）。\n- 不要某一區的網點：那一區的 tone 改 lines；要塗黑（例如黑髮）：改 solid。\n- 滑鼠移到任何參數上會顯示說明。"
+      ],
+      "title": "這組設定怎麼調",
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 15,
+      "type": "Note",
+      "pos": [
+        40,
+        1100
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "# Manga Screentone 漫畫網點\n\n1. 在 Load Image 換成你的圖。\n2. 參數和 Manga Studio「組版後處理」一樣；分區（人物／背景／遠近／皮膚頭髮衣服）在 Manga Screentone 節點打開 regions、use_depth、use_parts，各區的網點用 Manga Region Tone 節點設定。\n3. 模型第一次用時自動下載（auto_download），放在 custom_nodes/ComfyUI-Manga-Screentone/models/：\n   - anime_seg/isnetis.onnx：https://huggingface.co/skytnt/anime-seg/resolve/main/isnetis.onnx（Apache-2.0）\n   - depth_anything_v2_small/model.onnx：https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx（Apache-2.0（只有 Small；Base／Large 是 CC-BY-NC-4.0，不可商用））\n   - anime_face/face_detect_v1.4_s.onnx（選用，皮膚／頭髮／衣服分得更準）：https://huggingface.co/deepghs/anime_face_detection/resolve/main/face_detect_v1.4_s/model.onnx（MIT）\n   ComfyUI 官方的 models/ 沒有這幾類資料夾，所以放在節點資料夾裡；也可以在 extra_model_paths.yaml 用 manga_screentone 指到別處。\n4. 網點大小是像素，請在最終輸出尺寸套用（先縮放、再上網點），不要上完網點再縮放，會產生摩爾紋。\n"
+      ],
+      "title": "說明 / Read me",
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      2,
+      1,
+      "MASK"
+    ],
+    [
+      4,
+      1,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      4,
+      0,
+      2,
+      2,
+      "MASK"
+    ],
+    [
+      6,
+      1,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      3,
+      0,
+      5,
+      1,
+      "MASK"
+    ],
+    [
+      8,
+      5,
+      0,
+      2,
+      3,
+      "MASK"
+    ],
+    [
+      9,
+      5,
+      1,
+      2,
+      4,
+      "MASK"
+    ],
+    [
+      10,
+      5,
+      2,
+      2,
+      5,
+      "MASK"
+    ],
+    [
+      11,
+      5,
+      3,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      7,
+      0,
+      2,
+      6,
+      "MANGA_REGION_TONE"
+    ],
+    [
+      13,
+      8,
+      0,
+      2,
+      7,
+      "MANGA_REGION_TONE"
+    ],
+    [
+      14,
+      9,
+      0,
+      2,
+      8,
+      "MANGA_REGION_TONE"
+    ],
+    [
+      15,
+      10,
+      0,
+      2,
+      9,
+      "MANGA_REGION_TONE"
+    ],
+    [
+      16,
+      11,
+      0,
+      2,
+      10,
+      "MANGA_REGION_TONE"
+    ],
+    [
+      17,
+      12,
+      0,
+      2,
+      11,
+      "MANGA_REGION_TONE"
+    ],
+    [
+      18,
+      2,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "manga_screentone": {
+      "finish": {
+        "mode": "screentone",
+        "preset": "",
+        "tone_style": "dots",
+        "tone_cell": 4.5,
+        "tone_angle": 45.0,
+        "black_cut": 0.18,
+        "white_cut": 0.86,
+        "contrast": 1.0,
+        "sharpen": 0.0,
+        "line_strength": 1.0,
+        "line_crisp": false,
+        "ink_color": "#141414",
+        "paper_color": "#FFFFFF",
+        "colors": [
+          "#141414",
+          "#555555",
+          "#B8B8B8",
+          "#FFFFFF"
+        ],
+        "dither": 0.05,
+        "blend": 1.0,
+        "regions": {
+          "enabled": true,
+          "use_depth": true,
+          "depth_split": 0.35,
+          "use_parts": true,
+          "person": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.0
+          },
+          "background": {
+            "tone": "custom",
+            "tone_style": "dots",
+            "tone_cell": 4.0,
+            "tone_angle": 75.0,
+            "lighten": 0.25
+          },
+          "far": {
+            "tone": "lines",
+            "tone_style": "dots",
+            "tone_cell": 3.5,
+            "tone_angle": 75.0,
+            "lighten": 0.55
+          },
+          "skin": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.5
+          },
+          "hair": {
+            "tone": "solid",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.0
+          },
+          "clothes": {
+            "tone": "same",
+            "tone_style": "dots",
+            "tone_cell": 4.5,
+            "tone_angle": 45.0,
+            "lighten": 0.0
+          }
+        }
+      }
+    }
+  },
+  "version": 0.4
+}

@@ -1,0 +1,4 @@
+# 只用 ComfyUI 本來就有的 numpy、Pillow、torch 就能跑「Manga Screentone」與「Manga Region Tone」。
+# 遮罩節點另外需要（刻意不寫在這裡自動安裝，避免蓋掉你已經裝的 onnxruntime-gpu／opencv-python）：
+#   人物遮罩、深度、臉框：onnxruntime（NVIDIA 顯卡可改裝 onnxruntime-gpu）
+#   皮膚／頭髮／衣服：opencv-python-headless（已經有 opencv-python 就不用）

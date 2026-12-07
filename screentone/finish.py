@@ -12,6 +12,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 
+from . import stylize
+
 PALETTES_FILE = Path(__file__).resolve().parent / "data" / "comic_palettes.json"
 
 FINISH_MODES = ("off", "screentone", "palette")
@@ -89,6 +91,7 @@ def default_finish():
         "dither": 0.05,
         "blend": 1.0,
         "regions": default_regions(),
+        "style": stylize.default_style(),
     }
 
 
@@ -233,6 +236,7 @@ def normalize_finish(raw):
         "dither": _clamp_float(raw.get("dither"), 0.0, 0.25, base["dither"], "dither"),
         "blend": _clamp_float(raw.get("blend"), 0.0, 1.0, base["blend"], "blend"),
         "regions": normalize_regions(raw.get("regions")),
+        "style": stylize.normalize_style(raw.get("style")),
     }
 
 
@@ -555,17 +559,23 @@ def apply_finish(image, raw_spec, person=None, depth=None, parts=None):
     person／depth／parts：這張圖的遮罩（已經和 image 對齊；見 t2c/regions.py）。網點模式且開了分區時，
     各區用 finish.regions 的設定；沒給人物遮罩就整張用主設定。"""
     spec = normalize_finish(raw_spec)
-    if spec["mode"] == "off":
-        return image
-    blend = float(spec["blend"])
-    if blend <= 0.0:
+    style = spec["style"]
+    toning = spec["mode"] != "off" and float(spec["blend"]) > 0.0
+    if not toning and not stylize.active(style):
         return image
     orig_mode = image.mode
-    rgb_img = image.convert("RGB")
-    if spec["mode"] == "screentone" and person is not None and regions_active(spec):
-        result = apply_regions(rgb_img, spec, person, depth=depth, parts=parts)
+    source = image.convert("RGB")
+    rgb_img = stylize.apply_filter(source, style)            # 畫風濾鏡（網點之前）
+    if not toning:
+        result = rgb_img
     else:
-        result = _apply_screentone(rgb_img, spec) if spec["mode"] == "screentone" else _apply_palette(rgb_img, spec)
-    if blend < 1.0:
-        result = Image.blend(rgb_img, result, blend)
+        blend = float(spec["blend"])
+        if spec["mode"] == "screentone" and person is not None and regions_active(spec):
+            result = apply_regions(rgb_img, spec, person, depth=depth, parts=parts)
+        else:
+            result = _apply_screentone(rgb_img, spec) if spec["mode"] == "screentone" else _apply_palette(rgb_img, spec)
+        if blend < 1.0:
+            result = Image.blend(rgb_img, result, blend)
+    result = stylize.apply_outline(result.convert("RGB"), source, style)   # 描邊（網點之後）
+    result = stylize.apply_paper(result, style)                            # 紙材（最後）
     return result.convert(orig_mode) if orig_mode in ("L", "RGBA") else result

@@ -44,9 +44,23 @@ EXAMPLES = {
             "clothes": {"tone": "same", "lighten": 0.5},
         },
     },
+    "recipe_lineart_tone": {
+        "mode": "screentone", "tone_style": "dots", "tone_cell": 3.0, "tone_angle": 45,
+        "black_cut": 0.22, "white_cut": 0.78, "line_strength": 1.0,
+        "style": {"filter": "lineart", "keep_shading": 0.4, "edge": 0.5, "line_width": 1},
+    },
+    "recipe_cel_washi": {
+        "mode": "off",
+        "style": {"filter": "cel", "colors": 10, "smooth": 2, "edge": 0.5, "line_width": 1,
+                  "paper": "washi", "paper_strength": 0.6},
+    },
 }
 
 GUIDES = {
+    "recipe_lineart_tone": "# 範例：純線稿＋淡網點\n"
+        "先用畫風濾鏡抽出墨線、保留 40% 明暗，再上 3 px 45° 圓點網點：傳統手繪漫畫「線稿＋網點」的感覺。不需要任何模型。",
+    "recipe_cel_washi": "# 範例：賽璐璐平塗＋和紙\n"
+        "彩圖收成 10 色平塗並描上墨線，最後疊一層和紙紋理。不上網點（Manga Screentone 的 mode=off）。不需要任何模型。",
     "recipe_ligne_claire_palette": "# 範例：歐漫清線派（Ligne Claire）8 色\n"
         "彩圖壓成乾淨俐落的 8 色平塗（丁丁歷險記那種歐漫風格）。不需要任何模型。",
     "recipe_bw_manga_full_regions": "# 範例：日式黑白頁漫＋全部分區\n"

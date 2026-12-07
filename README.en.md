@@ -56,6 +56,8 @@ Open **`recipe_ligne_claire_palette`**: flat, clean 8-color European comic look.
 |---|---|---|
 | **Manga Screentone** | IMAGE (+ optional masks and region tones) → IMAGE | `mode`: screentone / palette / off. Turn on `regions` and connect `person_mask` to tone regions separately; `use_depth` needs `depth_mask`; `use_parts` needs `skin_mask` / `hair_mask` / `clothes_mask` |
 | **Manga Region Tone** | → MANGA_REGION_TONE | One region's tone: `same`, `custom`, `lines` (line art and solid blacks only), `solid` (ink, highlights kept), plus `lighten`. Connect to `person_tone`, `background_tone`, `far_tone`, `skin_tone`, `hair_tone`, `clothes_tone` |
+| **Manga Style Filter** | IMAGE → IMAGE | Non-AI style filter, used **before** Manga Screentone: `lineart` (with `keep_shading` 0.3–0.5 plus tone = classic line art + tone), `cel` flat cel shading, `pencil` sketch, `retro_print` misregistered print. No models |
+| **Manga Paper Texture** | IMAGE (+ line_source) → IMAGE | Used **after** Manga Screentone: paper texture (newsprint, washi, watercolor, aged) and optional ink outlines (connect the pre-tone image to `line_source`). No models |
 | **Manga Person Mask** | IMAGE → MASK | SkyTNT anime-segmentation (ISNet). White = person |
 | **Manga Depth Mask** | IMAGE → MASK | Depth Anything V2 Small. White = near (normalized per image). Background below `depth_split` counts as far; people never do |
 | **Manga Body Parts** | IMAGE + person MASK → 3 MASKs + preview | Color clustering inside the person (heuristic, not semantic segmentation). Much better with the optional face detector |
@@ -88,6 +90,7 @@ To store them elsewhere, add `manga_screentone: <path>` to `ComfyUI/extra_model_
 ## Example workflows
 
 In `example_workflows/`; ComfyUI shows them under **Workflow → Browse Templates**, category `ComfyUI-Manga-Screentone`.
+Also: `recipe_lineart_tone` (line art + light tone) and `recipe_cel_washi` (cel shading + washi paper), both without models.
 Each one includes Note nodes: a plain-language summary of the settings with tuning tips, and model download links and locations. Hover any parameter in ComfyUI for an explanation.
 The two `recipe_*` workflows are tested, ready-to-use settings: Ligne Claire 8-color palette, and B&W manga with every region (light person tone, line-only near background, light flat far background, solid black hair, untoned skin, lighter clothes).
 

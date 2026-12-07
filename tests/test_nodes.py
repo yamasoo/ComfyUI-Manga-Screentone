@@ -60,6 +60,8 @@ def test_widget_order_matches_spec():
     assert _widget_names(nodes.MangaPersonMask) == [n for n, _t, _o in spec.PERSON_WIDGETS]
     assert _widget_names(nodes.MangaDepthMask) == [n for n, _t, _o in spec.DEPTH_WIDGETS]
     assert _widget_names(nodes.MangaBodyParts) == [n for n, _t, _o in spec.PARTS_WIDGETS]
+    assert _widget_names(nodes.MangaStyleFilter) == [n for n, _t, _o in spec.STYLE_FILTER_WIDGETS]
+    assert _widget_names(nodes.MangaPaperTexture) == [n for n, _t, _o in spec.PAPER_WIDGETS]
 
 
 def test_screentone_node_matches_core():
@@ -212,3 +214,28 @@ def test_body_parts_node_without_face():
     skin, hair, clothes, prev = nodes.MangaBodyParts().run(_tensor(img), _mask(person), use_face_detect=False)
     assert hair[0, 40, 80] == 1 and skin[0, 100, 80] == 1 and clothes[0, 180, 80] == 1
     assert tuple(prev.shape) == (1, 240, 160, 3)
+
+
+def test_style_nodes_match_core():
+    from manga_screentone_pack.screentone import stylize
+    img = Image.new("RGB", (120, 90), (200, 180, 160))
+    ImageDraw.Draw(img).ellipse((20, 10, 100, 80), outline=(10, 10, 10), width=3)
+    kw = dict(zip([n for n, _t, _o in spec.STYLE_FILTER_WIDGETS],
+                  spec.widgets_from_style({"filter": "lineart", "keep_shading": 0.3}, spec.STYLE_FILTER_WIDGETS)))
+    (out,) = nodes.MangaStyleFilter().run(_tensor(img), **kw)
+    want = finish.apply_finish(img, {"mode": "off", "style": {"filter": "lineart", "keep_shading": 0.3}})
+    assert np.allclose(out[0].numpy(), np.asarray(want, dtype=np.float32) / 255.0, atol=1 / 255)
+    pk = dict(zip([n for n, _t, _o in spec.PAPER_WIDGETS],
+                  spec.widgets_from_style({"paper": "aged", "paper_strength": 1.0, "outline": True}, spec.PAPER_WIDGETS)))
+    (pap,) = nodes.MangaPaperTexture().run(_tensor(Image.new("RGB", (120, 90), "white")), line_source=_tensor(img), **pk)
+    r, g, b = (pap[0, 45, 5].numpy() * 255).round()
+    assert r > b                                                               # 泛黃
+    assert pap[0, 45, 21].sum() < pap[0, 45, 60].sum()                         # 從 line_source 抓到的墨線
+
+
+def test_style_example_wiring():
+    wf = json.loads((PACK / "example_workflows" / "recipe_cel_washi.json").read_text(encoding="utf-8"))
+    types = [n["type"] for n in wf["nodes"]]
+    assert "MangaStyleFilter" in types and "MangaPaperTexture" in types
+    note = next(n for n in wf["nodes"] if n.get("title") == "這組設定怎麼調")["widgets_values"][0]
+    assert "賽璐璐平塗" in note and "和紙" in note

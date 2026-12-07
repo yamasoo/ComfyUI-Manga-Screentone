@@ -1,16 +1,24 @@
 [project]
 name = "comfyui-manga-screentone"
-description = "Manga screentone / limited palette post-processing with region masks (person, background depth, skin/hair/clothes). Same engine as Manga Studio."
-version = "0.1.0"
+description = "Turn AI images into black-and-white manga screentone or a limited color palette inside ComfyUI. Tones can be applied per region: person vs. background, near vs. far background (Depth Anything V2 Small), and skin / hair / clothes, each with its own dots, hatching, cross-hatching, Bayer or flat tone, line art only, or solid ink (e.g. black hair). Also includes non-AI style filters (line art, cel shading, pencil sketch, retro misregistered print), paper textures (newsprint, washi, watercolor, aged) and ink outlines. Mask models download automatically on first use; 8 example workflows with plain-language setting notes are in Workflow > Browse Templates. Same engine as Manga Studio. 漫畫網點・分區上網點・畫風濾鏡・紙材 / 漫画トーン・領域別トーン・画風フィルター"
+version = "0.1.1"
 license = { file = "LICENSE" }
+requires-python = ">=3.10"
 dependencies = []
+classifiers = [
+  "Operating System :: OS Independent",
+]
 
 [project.urls]
 Repository = "https://github.com/yamasoo/ComfyUI-Manga-Screentone"
+Documentation = "https://github.com/yamasoo/ComfyUI-Manga-Screentone#readme"
+"Bug Tracker" = "https://github.com/yamasoo/ComfyUI-Manga-Screentone/issues"
 
 [tool.comfy]
 PublisherId = "yamasoo"
 DisplayName = "Manga Screentone"
+Icon = "https://raw.githubusercontent.com/yamasoo/ComfyUI-Manga-Screentone/main/docs/images/icon.png"
+Banner = "https://raw.githubusercontent.com/yamasoo/ComfyUI-Manga-Screentone/main/docs/images/registry_banner.jpg"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -69,6 +69,8 @@ Manga Studio の「組版テスト／単一画像処理」で調整した設定�
 |---|---|---|
 | **Manga Screentone (漫畫網點)** | IMAGE（＋任意のマスクと領域トーン）→ IMAGE | メインノード。`mode`：screentone／palette／off。`regions` をオンにして `person_mask` を接続すると領域分割。`use_depth` には `depth_mask`、`use_parts` には `skin_mask`／`hair_mask`／`clothes_mask` が必要 |
 | **Manga Region Tone (分區網點)** | → MANGA_REGION_TONE | 1 領域のトーン：`same` メイン設定のまま、`custom` 独自のスタイル／網目／角度、`lines` 線画とベタのみ、`solid` ベタ塗り（ハイライトは残す）。`lighten` で淡化。メインノードの `person_tone`、`background_tone`、`far_tone`、`skin_tone`、`hair_tone`、`clothes_tone` に接続 |
+| **Manga Style Filter (畫風濾鏡)** | IMAGE → IMAGE | AI を使わない画風フィルター。Manga Screentone の**前**に接続：`lineart` 線画（`keep_shading` 0.3–0.5＋トーンで「線画＋淡いトーン」）、`cel` セル画風ベタ塗り、`pencil` 鉛筆スケッチ、`retro_print` レトロ印刷（版ずれ）。モデル不要 |
+| **Manga Paper Texture (紙材／描線)** | IMAGE（＋line_source）→ IMAGE | Manga Screentone の**後**に接続：紙の質感（新聞紙・和紙・水彩紙・古紙）と最後の主線（`line_source` にトーン前の画像をつなぐと線がきれい）。モデル不要 |
 | **Manga Person Mask (人物遮罩)** | IMAGE → MASK | SkyTNT anime-segmentation（ISNet）。白＝人物 |
 | **Manga Depth Mask (深度)** | IMAGE → MASK | Depth Anything V2 Small。白＝近い、黒＝遠い（画像ごとに正規化）。`depth_split` 未満の背景が遠景。人物は遠景になりません |
 | **Manga Body Parts (皮膚／頭髮／衣服)** | IMAGE＋人物 MASK → MASK 3 枚＋プレビュー | 人物の範囲内を色でクラスタリング（ヒューリスティックで、意味的セグメンテーションではありません）。顔検出モデルがあるとかなり正確になります |
@@ -127,6 +129,8 @@ ComfyUI/custom_nodes/ComfyUI-Manga-Screentone/models/
 |---|---|
 | **`recipe_bw_manga_full_regions`** | **メインの例**：和風白黒漫画＋全領域分割（上の「クイックスタート」参照） |
 | **`recipe_ligne_claire_palette`** | リーニュ・クレール 8 色フラット塗り（モデル不要） |
+| `recipe_lineart_tone` | 線画＋淡いトーン（手描き漫画風、モデル不要） |
+| `recipe_cel_washi` | セル画風ベタ塗り＋和紙の質感（モデル不要） |
 | `manga_screentone_basic` | 画像全体に同じトーン（いちばん簡単な出発点、モデル不要） |
 | `manga_screentone_person_background` | 人物／背景だけを分割（背景は角度を変えて淡く） |
 | `manga_screentone_all_regions` | 全領域分割の別設定（遠景は線画のみ、黒髪ベタ、肌は淡く） |

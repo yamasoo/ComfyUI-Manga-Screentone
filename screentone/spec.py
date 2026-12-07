@@ -99,6 +99,53 @@ PARTS_WIDGETS = [
 
 REGION_TONE_TYPE = "MANGA_REGION_TONE"
 
+# 畫風濾鏡（網點之前）與紙材／描邊（網點之後）；值對應 finish.style（見 stylize.py）
+STYLE_FILTERS = ["none", "lineart", "cel", "pencil", "retro_print"]
+PAPERS = ["none", "newsprint", "washi", "watercolor", "aged"]
+
+
+def _i(default, lo, hi):
+    return ("INT", {"default": default, "min": lo, "max": hi, "step": 1})
+
+
+STYLE_FILTER_WIDGETS = [
+    ("filter", STYLE_FILTERS, {"default": "lineart"}),
+    ("filter_strength", *_f(1.0, 0.0, 1.0, 0.05)),
+    ("edge", *_f(0.5, 0.0, 1.0, 0.05)),
+    ("line_width", *_i(1, 1, 4)),
+    ("keep_shading", *_f(0.0, 0.0, 1.0, 0.05)),
+    ("cel_colors", *_i(10, 3, 24)),
+    ("smooth", *_i(2, 0, 6)),
+    ("misregister", *_i(3, 0, 10)),
+]
+PAPER_WIDGETS = [
+    ("paper", PAPERS, {"default": "newsprint"}),
+    ("paper_strength", *_f(0.5, 0.0, 1.0, 0.05)),
+    ("outline", "BOOLEAN", {"default": False}),
+    ("edge", *_f(0.5, 0.0, 1.0, 0.05)),
+    ("line_width", *_i(1, 1, 4)),
+]
+# 節點參數名 → finish.style 的欄位名
+STYLE_KEYS = {"filter": "filter", "filter_strength": "strength", "edge": "edge", "line_width": "line_width",
+              "keep_shading": "keep_shading", "cel_colors": "colors", "smooth": "smooth", "misregister": "misregister",
+              "paper": "paper", "paper_strength": "paper_strength", "outline": "outline"}
+
+
+def style_from_widgets(values):
+    return {STYLE_KEYS[k]: v for k, v in values.items() if k in STYLE_KEYS}
+
+
+def widgets_from_style(style, defs):
+    vals = {k: style.get(STYLE_KEYS[k]) for k, _t, _o in defs if style.get(STYLE_KEYS[k]) is not None}
+    return [_value(vals, name, kind, opts) for name, kind, opts in defs]
+
+
+def style_parts(spec):
+    """這組設定要不要「畫風濾鏡」節點、要不要「紙材／描邊」節點。"""
+    st = spec.get("style") or {}
+    return (st.get("filter", "none") != "none",
+            bool(st.get("outline")) or (st.get("paper", "none") != "none" and float(st.get("paper_strength", 0)) > 0))
+
 
 # 滑鼠移到參數上時顯示的說明（ComfyUI 的 tooltip）。中文在前、英文在後
 TOOLTIPS = {
@@ -131,6 +178,18 @@ TOOLTIPS = {
     "auto_download": "找不到模型時自動從 Hugging Face 下載到 models/。 / Download the model on first use.",
     "use_face_detect": "用臉框偵測找臉頰膚色與頭髮位置，準很多（需要 onnxruntime）。 / Use face detection for better results.",
     "face_model": "臉框偵測模型（選用）。 / Face detection model (optional).",
+    "filter": "lineart＝純線稿；cel＝賽璐璐平塗（減色＋描邊）；pencil＝鉛筆素描；retro_print＝復古印刷（套色錯位）。接在 Manga Screentone 之前。"
+              " / Style filter, used before Manga Screentone.",
+    "filter_strength": "濾鏡結果和原圖混合的比例（0–1）。 / Mix with the original.",
+    "edge": "線條靈敏度（0–1），越大抓到越多細線。 / Line sensitivity.",
+    "line_width": "線寬（1–4 像素）。 / Line width.",
+    "keep_shading": "純線稿保留原本明暗的比例：0＝純黑白線稿；0.3–0.5 再接網點＝「線稿＋淡網點」。 / lineart: how much shading to keep.",
+    "cel_colors": "賽璐璐平塗的顏色數（3–24）。 / cel: number of flat colors.",
+    "smooth": "賽璐璐平塗的平滑程度（0–6），越大色塊越乾淨、細節越少。 / cel: smoothing.",
+    "misregister": "復古印刷的色版錯位（像素）。 / retro_print: plate offset in pixels.",
+    "paper": "紙材：newsprint 新聞紙、washi 和紙、watercolor 水彩紙、aged 泛黃舊紙。接在 Manga Screentone 之後。 / Paper texture, after toning.",
+    "paper_strength": "紙材強度（0–1）。 / Paper strength.",
+    "outline": "再描一次墨線（線條從 line_source 抓；沒接就從輸入圖抓）。 / Add ink outlines (taken from line_source if connected).",
 }
 
 
@@ -178,6 +237,8 @@ def _value(values, name, kind, opts):
     v = values.get(name, opts.get("default"))
     if kind == "FLOAT":
         return float(v)
+    if kind == "INT":
+        return int(v)
     if kind == "BOOLEAN":
         return bool(v)
     if kind == "STRING":

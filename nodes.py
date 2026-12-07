@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from .screentone import finish, models, spec
+from .screentone import finish, models, spec, stylize
 
 try:                                                      # ComfyUI 的進度條（不在 ComfyUI 裡就不用）
     from comfy.utils import ProgressBar
@@ -135,6 +135,52 @@ def _parts_labels(size, skin, hair, clothes):
     return lab
 
 
+class MangaStyleFilter:
+    """畫風濾鏡（不用 AI）：純線稿、賽璐璐平塗、鉛筆素描、復古印刷。接在 Manga Screentone 之前。"""
+
+    DESCRIPTION = ("Fixed style filter (no AI): line art, cel shading, pencil sketch, retro print. "
+                   "Use before Manga Screentone. Same filters as Manga Studio.")
+    CATEGORY = spec.CATEGORY
+    RETURN_TYPES = ("IMAGE",)
+    FUNCTION = "run"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": dict({"image": ("IMAGE",)}, **_widgets(spec.STYLE_FILTER_WIDGETS))}
+
+    def run(self, image, **kw):
+        st = stylize.normalize_style(spec.style_from_widgets(kw))
+        return (_to_image([stylize.apply_filter(img, st) for img in _pil_images(image)]),)
+
+
+class MangaPaperTexture:
+    """紙材（新聞紙、和紙、水彩紙、泛黃舊紙）與最後描線。接在 Manga Screentone 之後。"""
+
+    DESCRIPTION = ("Paper texture (newsprint, washi, watercolor, aged) and optional ink outlines. "
+                   "Use after Manga Screentone; connect the pre-tone image to line_source for clean outlines.")
+    CATEGORY = spec.CATEGORY
+    RETURN_TYPES = ("IMAGE",)
+    FUNCTION = "run"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": dict({"image": ("IMAGE",)}, **_widgets(spec.PAPER_WIDGETS)),
+                "optional": {"line_source": ("IMAGE", {"tooltip": "描線從這張圖抓（通常接網點之前的圖）；沒接就用輸入圖。"
+                                                                  " / Outlines are taken from this image."})}}
+
+    def run(self, image, line_source=None, **kw):
+        st = stylize.normalize_style(dict(spec.style_from_widgets(kw), filter="none"))
+        imgs = _pil_images(image)
+        srcs = _pil_images(line_source) if line_source is not None else imgs
+        out = []
+        for i, img in enumerate(imgs):
+            src = srcs[min(i, len(srcs) - 1)]
+            if src.size != img.size:
+                src = src.resize(img.size, Image.LANCZOS)
+            out.append(stylize.apply_paper(stylize.apply_outline(img, src, st), st))
+        return (_to_image(out),)
+
+
 # ---------------------------------------------------------------------------------------- 遮罩
 
 class MangaPersonMask:
@@ -235,6 +281,8 @@ def _preview(img, lab):
 NODE_CLASS_MAPPINGS = {
     "MangaScreentone": MangaScreentone,
     "MangaRegionTone": MangaRegionTone,
+    "MangaStyleFilter": MangaStyleFilter,
+    "MangaPaperTexture": MangaPaperTexture,
     "MangaPersonMask": MangaPersonMask,
     "MangaDepthMask": MangaDepthMask,
     "MangaBodyParts": MangaBodyParts,
@@ -243,6 +291,8 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "MangaScreentone": "Manga Screentone (漫畫網點)",
     "MangaRegionTone": "Manga Region Tone (分區網點)",
+    "MangaStyleFilter": "Manga Style Filter (畫風濾鏡)",
+    "MangaPaperTexture": "Manga Paper Texture (紙材／描線)",
     "MangaPersonMask": "Manga Person Mask (人物遮罩)",
     "MangaDepthMask": "Manga Depth Mask (深度)",
     "MangaBodyParts": "Manga Body Parts (皮膚／頭髮／衣服)",

@@ -68,6 +68,8 @@
 |---|---|---|
 | **Manga Screentone (漫畫網點)** | IMAGE（＋選用的遮罩與分區設定）→ IMAGE | 主節點。`mode`：screentone／palette／off。打開 `regions` 並接上 `person_mask` 才會分區；`use_depth` 要接 `depth_mask`；`use_parts` 要接 `skin_mask`／`hair_mask`／`clothes_mask` |
 | **Manga Region Tone (分區網點)** | → MANGA_REGION_TONE | 一區的網點：`same` 沿用主設定、`custom` 自己的樣式／網格／角度、`lines` 只留線稿與實黑、`solid` 整區塗墨只留高光；`lighten` 淡化。接到主節點的 `person_tone`、`background_tone`、`far_tone`、`skin_tone`、`hair_tone`、`clothes_tone` |
+| **Manga Style Filter (畫風濾鏡)** | IMAGE → IMAGE | 不用 AI 的畫風濾鏡，接在 Manga Screentone **之前**：`lineart` 純線稿（`keep_shading` 0.3–0.5 再上網點＝線稿＋淡網點）、`cel` 賽璐璐平塗、`pencil` 鉛筆素描、`retro_print` 復古印刷（套色錯位）。不需要模型 |
+| **Manga Paper Texture (紙材／描線)** | IMAGE（＋line_source）→ IMAGE | 接在 Manga Screentone **之後**：紙材（新聞紙、和紙、水彩紙、泛黃舊紙）與最後描墨線（`line_source` 接網點之前的圖，線條最乾淨）。不需要模型 |
 | **Manga Person Mask (人物遮罩)** | IMAGE → MASK | SkyTNT anime-segmentation（ISNet）。白＝人物 |
 | **Manga Depth Mask (深度)** | IMAGE → MASK | Depth Anything V2 Small。白＝近、黑＝遠（每張各自正規化）。`depth_split` 以下的背景算遠景，人物永遠不算 |
 | **Manga Body Parts (皮膚／頭髮／衣服)** | IMAGE＋人物 MASK → 三張 MASK＋預覽 | 在人物範圍內依顏色分群（啟發式，不是語意分割）；有臉框模型時準很多 |
@@ -126,6 +128,8 @@ ComfyUI/custom_nodes/ComfyUI-Manga-Screentone/models/
 |---|---|
 | **`recipe_bw_manga_full_regions`** | **主要範例**：日式黑白頁漫＋全部分區（見上面「快速開始」） |
 | **`recipe_ligne_claire_palette`** | 歐漫清線派 8 色平塗（不需要模型） |
+| `recipe_lineart_tone` | 純線稿＋淡網點（傳統手繪漫畫感，不需要模型） |
+| `recipe_cel_washi` | 賽璐璐平塗＋和紙紋理（不需要模型） |
 | `manga_screentone_basic` | 整張同一組網點（最簡單的起點，不需要模型） |
 | `manga_screentone_person_background` | 只分人物／背景（背景換角度、淡化） |
 | `manga_screentone_all_regions` | 全部分區的另一組設定（遠景只留線稿、黑髮塗墨、皮膚淡化） |

@@ -5,6 +5,7 @@
 | 本節點包 | Manga Studio |
 |---|---|
 | `screentone/finish.py` | `modules/t2c/finish.py` |
+| `screentone/stylize.py` | `modules/t2c/stylize.py` |
 | `screentone/data/comic_palettes.json` | `modules/t2c/data/comic_palettes.json` |
 | `screentone/depth.py` | `modules/t2c_extra/depth.py`（只拿掉 MS 設定頁的提示字） |
 | `screentone/parts.py` | `modules/t2c_extra/parts.py` |

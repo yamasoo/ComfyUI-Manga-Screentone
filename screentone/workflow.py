@@ -56,6 +56,7 @@ NOTE = """# Manga Screentone 漫畫網點
    - depth_anything_v2_small/model.onnx：%s（%s）
    - anime_face/face_detect_v1.4_s.onnx（選用，皮膚／頭髮／衣服分得更準）：%s（%s）
    ComfyUI 官方的 models/ 沒有這幾類資料夾，所以放在節點資料夾裡；也可以在 extra_model_paths.yaml 用 manga_screentone 指到別處。
+   畫風濾鏡（Manga Style Filter）與紙材（Manga Paper Texture）不需要模型。
 4. 網點大小是像素，請在最終輸出尺寸套用（先縮放、再上網點），不要上完網點再縮放，會產生摩爾紋。
 """ % tuple(x for k in spec.MODELS for x in (spec.MODELS[k]["url"], spec.MODELS[k]["license"]))
 
@@ -74,12 +75,45 @@ def _region_text(r):
     return base + ("，淡化 %g" % r["lighten"] if r.get("lighten") else "")
 
 
+FILTER_NAMES = {"lineart": "純線稿", "cel": "賽璐璐平塗", "pencil": "鉛筆素描", "retro_print": "復古印刷"}
+PAPER_NAMES = {"newsprint": "新聞紙", "washi": "和紙", "watercolor": "水彩紙", "aged": "泛黃舊紙"}
+
+
+def _style_text(s):
+    st = s.get("style") or {}
+    use_filter, use_paper = spec.style_parts(s)
+    lines = []
+    if use_filter:
+        f = st["filter"]
+        extra = {"lineart": "，保留明暗 %g（keep_shading）" % st.get("keep_shading", 0),
+                 "cel": "，%d 色、平滑 %d（cel_colors／smooth）" % (st.get("colors", 10), st.get("smooth", 2)),
+                 "retro_print": "，錯位 %d px（misregister）" % st.get("misregister", 3)}.get(f, "")
+        lines.append("- 畫風濾鏡（Manga Style Filter，網點之前）：%s%s" % (FILTER_NAMES.get(f, f), extra))
+    if use_paper:
+        bits = []
+        if st.get("outline"):
+            bits.append("最後描墨線（outline）")
+        if st.get("paper", "none") != "none":
+            bits.append("%s，強度 %g（paper／paper_strength）" % (PAPER_NAMES.get(st["paper"], st["paper"]), st.get("paper_strength", 0.5)))
+        lines.append("- 紙材／描線（Manga Paper Texture，網點之後）：" + "、".join(bits))
+    return lines
+
+
 def describe(finish_spec):
     """把一組設定寫成白話說明（放進 workflow 的 Note）。"""
+    text = _describe_tone(finish_spec)
+    extra = _style_text(finish_spec)
+    if not extra:
+        return text
+    head, sep, tail = text.partition("\n\n## 想調整")
+    return head + "\n" + "\n".join(extra) + (sep + tail if sep else "")
+
+
+def _describe_tone(finish_spec):
     s = finish_spec
     mode = s.get("mode", "screentone")
     if mode == "off":
-        return "## 這組設定\n- mode=off：不處理，原圖輸出。"
+        return "## 這組設定\n- Manga Screentone 的 mode=off：不上網點也不減色。"
     if mode == "palette":
         colors = s.get("colors") or []
         colors = ", ".join(colors) if isinstance(colors, list) else str(colors)
@@ -137,7 +171,17 @@ def build(finish_spec, image="example.png", title="Manga Screentone", note=True,
                   widgets=spec.widgets_from_finish(finish_spec),
                   inputs=_socket_inputs([("image", "IMAGE")] + mask_inputs + tone_inputs, {}),
                   outputs=[("IMAGE", "IMAGE")], title=title)
-    g.link(load, 0, tone, "image")
+    use_filter, use_paper = spec.style_parts(finish_spec)
+    style = finish_spec.get("style") or {}
+    if use_filter:
+        filt = g.node("MangaStyleFilter", (1060, 780), (360, 250),
+                      widgets=spec.widgets_from_style(style, spec.STYLE_FILTER_WIDGETS),
+                      inputs=_socket_inputs([("image", "IMAGE")], {}), outputs=[("IMAGE", "IMAGE")],
+                      title="畫風濾鏡 / Style filter")
+        g.link(load, 0, filt, "image")
+        g.link(filt, 0, tone, "image")
+    else:
+        g.link(load, 0, tone, "image")
 
     y = 120
     if regions:
@@ -176,7 +220,16 @@ def build(finish_spec, image="example.png", title="Manga Screentone", note=True,
 
     save = g.node("SaveImage", (1460, 120), (420, 460), widgets=[save_prefix],
                   inputs=_socket_inputs([("images", "IMAGE")], {}))
-    g.link(tone, 0, save, "images")
+    if use_paper:
+        paper = g.node("MangaPaperTexture", (1460, 640), (360, 200),
+                       widgets=spec.widgets_from_style(style, spec.PAPER_WIDGETS),
+                       inputs=_socket_inputs([("image", "IMAGE"), ("line_source", "IMAGE")], {}),
+                       outputs=[("IMAGE", "IMAGE")], title="紙材／描線 / Paper")
+        g.link(tone, 0, paper, "image")
+        g.link(load, 0, paper, "line_source")
+        g.link(paper, 0, save, "images")
+    else:
+        g.link(tone, 0, save, "images")
     if note:
         text = ((guide.strip() + "\n\n") if guide else "") + describe(finish_spec)
         g.node("Note", (40, 540), (420, 520), widgets=[text], title="這組設定怎麼調", color=("#223", "#335"))

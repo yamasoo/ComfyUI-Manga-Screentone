@@ -103,22 +103,26 @@ class MangaScreentone:
     def INPUT_TYPES(cls):
         optional = {name: ("MASK",) for name in spec.SCREENTONE_MASKS}
         optional.update({name: (spec.REGION_TONE_TYPE,) for name in spec.SCREENTONE_REGION_INPUTS})
+        optional["pen_lines"] = ("IMAGE", {"tooltip": spec.TOOLTIPS["pen_lines"]})
         return {"required": dict({"image": ("IMAGE",)}, **_widgets(spec.SCREENTONE_WIDGETS)), "optional": optional}
 
-    def run(self, image, person_mask=None, depth_mask=None, skin_mask=None, hair_mask=None, clothes_mask=None, **kw):
+    def run(self, image, person_mask=None, depth_mask=None, skin_mask=None, hair_mask=None, clothes_mask=None,
+            pen_lines=None, **kw):
         tones = {name: kw.pop(name + "_tone", None) for name in spec.REGION_NAMES}
         try:
             cfg = finish.normalize_finish(spec.finish_from_widgets(kw, tones))
         except ValueError as err:
             raise ValueError("Manga Screentone 設定不對：%s" % err)
         pils = _pil_images(image)
+        pens = _pil_images(pen_lines) if pen_lines is not None else []
         bar = _progress(len(pils))
         out = []
         for i, img in enumerate(pils):
+            pen = pens[min(i, len(pens) - 1)].convert("L") if pens else None
             person = _pil_mask(person_mask, i, img.size)
             depth = _pil_mask(depth_mask, i, img.size)
             parts = _parts_labels(img.size, *(_pil_mask(m, i, img.size) for m in (skin_mask, hair_mask, clothes_mask)))
-            out.append(finish.apply_finish(img, cfg, person=person, depth=depth, parts=parts))
+            out.append(finish.apply_finish(img, cfg, person=person, depth=depth, parts=parts, pen=pen))
             if bar:
                 bar.update(1)
         return (_to_image(out),)
@@ -136,9 +140,10 @@ def _parts_labels(size, skin, hair, clothes):
 
 
 class MangaStyleFilter:
-    """畫風濾鏡（不用 AI）：純線稿、賽璐璐平塗、鉛筆素描、復古印刷。接在 Manga Screentone 之前。"""
+    """畫風濾鏡（不用 AI）：純線稿、賽璐璐、鉛筆、復古印刷、水彩、水墨、木刻、孔版、像素、點陣、點描、排線、普普風。接在 Manga Screentone 之前。"""
 
-    DESCRIPTION = ("Fixed style filter (no AI): line art, cel shading, pencil sketch, retro print. "
+    DESCRIPTION = ("Fixed style filter (no AI): line art, cel shading, pencil sketch, retro print, watercolor, ink wash, "
+                   "woodcut, risograph, pixel art, dither, stipple, cross-hatching, pop art. "
                    "Use before Manga Screentone. Same filters as Manga Studio.")
     CATEGORY = spec.CATEGORY
     RETURN_TYPES = ("IMAGE",)

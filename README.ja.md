@@ -13,7 +13,8 @@
   <td><img src="docs/images/after.png" alt="トーン"></td>
 </tr><tr><td align="center">元画像</td><td align="center">処理後（実ピクセルは画像を開いて確認）</td></tr></table>
 
-画像を白黒の漫画スクリーントーン（網点／斜線／クロスハッチ／Bayer／連続階調）に変換、または限定パレットに減色します。
+画像を白黒の漫画スクリーントーン（網点／斜線／クロスハッチ／Bayer／連続階調／**トーン貼り**）に変換、または限定パレットに減色します。
+0.1.2 の新機能 `tone_style = sheet`：明暗を紙白／薄いトーン／濃いトーン／ベタの4段階の面に分け、手で貼ったスクリーントーンのように仕上げます。元画像がなめらかに変化する所だけグラデーショントーンを使い、主線を除いて明暗を読むので線のまわりに網点のにじみが出ません。ベタの中の主なシワや縫い目は細い白線で抜きます。任意の `pen_lines` 入力に外部の線画（Manga Lineart など）をつなげます。
 **領域ごとにトーンを貼り分け**できます：人物と背景で別のトーン、背景をさらに遠近で分割、人物をさらに肌／髪／服に分割。
 各領域はメイン設定をそのまま使う・独自設定・線画のみ・ベタ塗り（黒髪など）から選べます。
 
@@ -63,14 +64,51 @@ Manga Studio の「組版テスト／単一画像処理」で調整した設定�
 
 配色を変えるなら `colors`、色の境目が硬すぎるなら `dither` を 0.04–0.08、元画像の色を少し残したいなら `blend` を 0.7–0.9 に。palette モードではトーンと領域分割のパラメータは効きません。
 
+### 3つ目のレシピ：トーン貼り＋水彩（全領域、0.1.2）
+
+**`recipe_sheet_watercolor_regions`** を開きます。作者が実際に使っている組み合わせです。水彩フィルターを半分だけかけて色を単純化・ぼかし、トーン貼り（4段階）をかけ、最後に水彩紙の質感を重ねます。
+メインの例と同じく 3 つのモデル（人物・深度・顔）が必要です。
+
+| 場所 | パラメータ | 値 | 意味 |
+|---|---|---|---|
+| Manga Style Filter | `filter`／`filter_strength`／`edge` | watercolor／0.5／0.75 | 水彩を半分だけ：色が単純になり縁が柔らかくなるので、4段階がきれいに分かれる |
+| Manga Screentone | `tone_style`／`tone_cell`／`tone_angle` | sheet／5／35 | トーン貼り（4段階）、5 px、35° |
+| | `black_cut`／`white_cut` | 0.25／0.7 | ベタも白もメインの例より多く、コントラストが強い |
+| | `sheet_light`／`sheet_dark` | 0.1／0.5 | 薄いトーンはごく薄く、濃いトーンはかなり濃い：2種類のトーンがはっきり分かる |
+| | `gradation`／`white_lines` | 1／0.4 | なめらかな影はグラデーショントーン、ベタの主なシワは白抜き |
+| | `line_strength`／`sharpen` | 2.5／1 | 主線を太く、軽くシャープ |
+| | `ink_color`／`paper_color` | #000000／#FAFAFA | 真っ黒のインク、少しグレーの紙 |
+| 領域トーン | 人物／背景／遠景／肌／髪／服 | same 0.9／lines／flat 0.55／lines／solid／same 0.5 | メインの例と同じ |
+| Manga Paper Texture | `paper`／`paper_strength`／`outline` | watercolor／0.5／false | 水彩紙、主線の追加なし |
+
+### トーン貼り（`tone_style = sheet`）のパラメータとおすすめ
+
+| パラメータ | 範囲（既定） | 働き | おすすめ |
+|---|---|---|---|
+| `black_cut` | 0–0.7（0.18） | これより暗い所をベタに | 暗い画像 0.15–0.2、ベタを多く 0.25–0.3 |
+| `white_cut` | 0.3–1（0.86） | これより明るい所を白に | すっきり白を多く 0.7–0.8 |
+| `sheet_light` | 0.02–0.9（0.18） | 薄いトーンの網点の割合 | 0.08–0.2 |
+| `sheet_dark` | 0.02–0.95（0.42） | 濃いトーンの網点の割合 | 0.4–0.55。薄いトーンと 0.3 以上離すと 2 種類に見える |
+| `gradation` | 0–1（1） | 広い範囲でなめらかに変化する所をグラデーショントーンに | 空や柔らかい影が多いなら 1、完全なベタトーンなら 0 |
+| `white_lines` | 0–1（0.4） | ベタの中のシワ・縫い目を細い白線で抜く | 暗い服が多いなら 0.4–0.6、余計な線が出たら 0.2 か 0 |
+| `pen_threshold` | 0.05–0.95（0.3） | `pen_lines` 接続時、これより強い線だけ描く | 線を減らすなら 0.4–0.5、増やすなら 0.2 |
+| `tone_cell`／`tone_angle` | 2–16／0–90 | 網点の大きさ（px）と角度 | 最終サイズで 1000–1500 px 幅なら 3–5 |
+| `line_strength` | 0–3（1） | 主線の検出と太さ | 線が薄い画像は 1.5–2.5 |
+| `sharpen`／`contrast` | 0–3／0.5–2.5 | トーン前のシャープとコントラスト | カラーから白黒なら sharpen 1、contrast 1.1–1.3 |
+
+- トーン貼りでは主線は常にくっきりなので `line_crisp` は効きません。`colors`／`dither` は palette モード専用です。
+- 領域の `lighten` はその領域を白に寄せます：0.9 で線とベタだけ、0.5 でおよそ 1 段明るく。`solid` は `lighten` を見ません。
+- 網点より遅いです（1000 px 幅で約 1 秒）。前に Manga Style Filter の `watercolor`（強さ 0.3–0.5）か `cel` で色を単純化すると、4段階がきれいに分かれます。
+- 元画像がとても暗いとほとんどベタになります。`black_cut` を 0.15 に下げるか、先に明るくしてください。
+
 ## ノード
 
 | ノード | 入力 → 出力 | 説明 |
 |---|---|---|
 | **Manga Screentone (漫畫網點)** | IMAGE（＋任意のマスクと領域トーン）→ IMAGE | メインノード。`mode`：screentone／palette／off。`regions` をオンにして `person_mask` を接続すると領域分割。`use_depth` には `depth_mask`、`use_parts` には `skin_mask`／`hair_mask`／`clothes_mask` が必要 |
 | **Manga Region Tone (分區網點)** | → MANGA_REGION_TONE | 1 領域のトーン：`same` メイン設定のまま、`custom` 独自のスタイル／網目／角度、`lines` 線画とベタのみ、`solid` ベタ塗り（ハイライトは残す）。`lighten` で淡化。メインノードの `person_tone`、`background_tone`、`far_tone`、`skin_tone`、`hair_tone`、`clothes_tone` に接続 |
-| **Manga Style Filter (畫風濾鏡)** | IMAGE → IMAGE | AI を使わない画風フィルター。Manga Screentone の**前**に接続：`lineart` 線画（`keep_shading` 0.3–0.5＋トーンで「線画＋淡いトーン」）、`cel` セル画風ベタ塗り、`pencil` 鉛筆スケッチ、`retro_print` レトロ印刷（版ずれ）。モデル不要 |
-| **Manga Paper Texture (紙材／描線)** | IMAGE（＋line_source）→ IMAGE | Manga Screentone の**後**に接続：紙の質感（新聞紙・和紙・水彩紙・古紙）と最後の主線（`line_source` にトーン前の画像をつなぐと線がきれい）。モデル不要 |
+| **Manga Style Filter (畫風濾鏡)** | IMAGE → IMAGE | AI を使わない画風フィルター。Manga Screentone の**前**に接続：`lineart` 線画（`keep_shading` 0.3–0.5＋トーンで「線画＋淡いトーン」）、`cel` セル画風ベタ塗り、`pencil` 鉛筆スケッチ、`retro_print` レトロ印刷（版ずれ）、さらに `watercolor` 水彩、`ink_wash` 水墨、`woodcut` 木版画、`riso` 孔版2色印刷、`pixel` ピクセルアート、`dither` 1bit ドット、`stipple` 点描、`crosshatch` ハッチング、`pop_art` ポップアート（ベンデイドット）。モデル不要 |
+| **Manga Paper Texture (紙材／描線)** | IMAGE（＋line_source）→ IMAGE | Manga Screentone の**後**に接続：紙の質感（新聞紙・和紙・水彩紙・古紙・キャンバス・クラフト紙）と最後の主線（`line_source` にトーン前の画像をつなぐと線がきれい）。モデル不要 |
 | **Manga Person Mask (人物遮罩)** | IMAGE → MASK | SkyTNT anime-segmentation（ISNet）。白＝人物 |
 | **Manga Depth Mask (深度)** | IMAGE → MASK | Depth Anything V2 Small。白＝近い、黒＝遠い（画像ごとに正規化）。`depth_split` 未満の背景が遠景。人物は遠景になりません |
 | **Manga Body Parts (皮膚／頭髮／衣服)** | IMAGE＋人物 MASK → MASK 3 枚＋プレビュー | 人物の範囲内を色でクラスタリング（ヒューリスティックで、意味的セグメンテーションではありません）。顔検出モデルがあるとかなり正確になります |
@@ -131,6 +169,8 @@ ComfyUI/custom_nodes/ComfyUI-Manga-Screentone/models/
 | **`recipe_ligne_claire_palette`** | リーニュ・クレール 8 色フラット塗り（モデル不要） |
 | `recipe_lineart_tone` | 線画＋淡いトーン（手描き漫画風、モデル不要） |
 | `recipe_cel_washi` | セル画風ベタ塗り＋和紙の質感（モデル不要） |
+| **`recipe_sheet_watercolor_regions`** | トーン貼り＋水彩フィルター＋水彩紙＋全領域（作者が実際に使う組み合わせ、0.1.2） |
+| `recipe_sheet_tone` | トーン貼り（4段階）＋グラデーショントーン＋ベタの白抜き線（0.1.2 新機能、モデル不要） |
 | `manga_screentone_basic` | 画像全体に同じトーン（いちばん簡単な出発点、モデル不要） |
 | `manga_screentone_person_background` | 人物／背景だけを分割（背景は角度を変えて淡く） |
 | `manga_screentone_all_regions` | 全領域分割の別設定（遠景は線画のみ、黒髪ベタ、肌は淡く） |

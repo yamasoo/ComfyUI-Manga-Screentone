@@ -153,7 +153,12 @@
         true,
         true,
         0.35,
-        true
+        true,
+        0.18,
+        0.42,
+        1.0,
+        0.4,
+        0.3
       ],
       "title": "manga screentone all regions"
     },
@@ -825,6 +830,11 @@
         ],
         "dither": 0.05,
         "blend": 1.0,
+        "sheet_light": 0.18,
+        "sheet_dark": 0.42,
+        "gradation": 1.0,
+        "white_lines": 0.4,
+        "pen_threshold": 0.3,
         "regions": {
           "enabled": true,
           "use_depth": true,
@@ -882,6 +892,9 @@
           "colors": 10,
           "smooth": 2,
           "misregister": 3,
+          "cell": 6,
+          "threshold": 0.5,
+          "ink": "pink_blue",
           "outline": false,
           "paper": "none",
           "paper_strength": 0.5
